@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/
+.pytest_cache/
+.langgraph/
+*.db
+.env 
+*.pyc 
+_pycache_/ 
+.venv/ 

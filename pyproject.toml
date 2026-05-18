@@ -1,0 +1,9 @@
+[project]
+name = "projet-multiagents-medical"
+version = "1.0.0"
+description = "Système multi-agents médical avec LangGraph"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
