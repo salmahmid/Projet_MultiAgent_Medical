@@ -28,7 +28,9 @@ def init_db() -> None:
 
 @contextmanager
 def _connect():
-  conn = sqlite3.connect(DB_PATH)
+  conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+  conn.execute("PRAGMA journal_mode=WAL")
+  conn.execute("PRAGMA synchronous=NORMAL")
   try:
     yield conn
     conn.commit()

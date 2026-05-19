@@ -11,3 +11,7 @@ data/
 *.pyc 
 _pycache_/ 
 .venv/ 
+.env 
+*.pyc 
+_pycache_/ 
+.venv/ 

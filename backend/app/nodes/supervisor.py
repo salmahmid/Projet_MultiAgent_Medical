@@ -44,17 +44,30 @@ def supervisor_node(state: MedicalState) -> dict:
   if pending_question and session_status == "awaiting_patient_answer":
     return {"next": "wait_patient", "messages": [AIMessage(content="[Supervisor] → attente réponse patient")]}
 
-  # Phase questions (0 à 5)
-  if question_count < 5 and not diagnostic_summary:
+  # Phase questions : générer la prochaine question seulement s'il n'y a pas déjà une en attente
+  if question_count < 5 and not diagnostic_summary and not pending_question:
     return {"next": "diagnostic_agent", "messages": [AIMessage(content="[Supervisor] → DiagnosticAgent")]}
 
-  # Synthèse faite → revue médecin (HITL)
+  # Synthèse faite (5 questions complétées) → revue médecin (HITL)
+  if question_count >= 5 and diagnostic_summary and not physician_treatment:
+    logger.info(
+      "TRANSITION TO PHYSICIAN REVIEW – thread_id=%s question_count=%s",
+      state.get("thread_id"),
+      question_count,
+    )
+    return {"next": "physician_review", "messages": [AIMessage(content="[Supervisor] → PhysicianReview")]}
+
   if diagnostic_summary and not physician_treatment and session_status in (
     "awaiting_physician",
     "collecting",
     "started",
   ):
-    logger.info("Supervisor → physician_review")
+    logger.info(
+      "TRANSITION TO PHYSICIAN REVIEW – thread_id=%s question_count=%s session_status=%s",
+      state.get("thread_id"),
+      question_count,
+      session_status,
+    )
     return {"next": "physician_review", "messages": [AIMessage(content="[Supervisor] → PhysicianReview")]}
 
   # Médecin a validé, rapport pas encore généré (priorité haute)

@@ -1,11 +1,15 @@
 """Nœud DiagnosticAgent : 5 questions, synthèse, recommandation intermédiaire."""
 
+import logging
+
 from langchain_core.messages import AIMessage, HumanMessage  # noqa: F401
 
 from backend.app.state import MedicalState
-from backend.app.tools.care_tools import recommend_interim_care
-from backend.app.tools.mcp_client import get_mcp_client
-from backend.app.tools.patient_tools import ask_patient, increment_question_count
+from backend.app.tools.care_tools import build_interim_care
+from backend.app.tools.mcp_client import MCP_SKIP, get_mcp_client
+from backend.app.tools.patient_tools import increment_question_count
+
+logger = logging.getLogger(__name__)
 
 # Templates de questions par index (complétés par MCP)
 QUESTION_TEMPLATES = [
@@ -76,7 +80,6 @@ def diagnostic_agent_node(state: MedicalState) -> dict:
   # Traiter la réponse reçue après interruption wait_patient
   if pending_question and last_answer and not already_processed:
     patient_answers.append({"question": pending_question, "answer": last_answer})
-    ask_patient.invoke({"question": pending_question})
     question_count = increment_question_count(question_count)
     updates: dict = {
       "question_count": question_count,
@@ -87,14 +90,14 @@ def diagnostic_agent_node(state: MedicalState) -> dict:
       "messages": [HumanMessage(content=last_answer)],
     }
     if question_count >= 5:
+      logger.info("QUESTION_COUNT = 5 – thread_id=%s", state.get("thread_id"))
+      logger.info("GENERATING SUMMARY – thread_id=%s", state.get("thread_id"))
       all_text = patient_case + " " + " ".join(
         f"{a['question']} {a['answer']}" for a in patient_answers
       )
       red_flags = _detect_red_flags(all_text)
       summary = _build_summary(patient_case, patient_answers)
-      interim = recommend_interim_care.invoke(
-        {"symptoms_summary": summary, "red_flags": red_flags}
-      )
+      interim = build_interim_care(summary, red_flags)
       updates.update(
         {
           "diagnostic_summary": summary,
@@ -108,11 +111,13 @@ def diagnostic_agent_node(state: MedicalState) -> dict:
       )
     return updates
 
-  # Générer la prochaine question (MCP + templates)
+  # Générer la prochaine question (templates locaux par défaut, MCP optionnel)
   if question_count < 5:
-    mcp = get_mcp_client()
-    hints = mcp.get_clinical_question_hints(patient_case, question_count)
-    question = hints[0] if hints else QUESTION_TEMPLATES[question_count]
+    question = QUESTION_TEMPLATES[question_count]
+    if not MCP_SKIP:
+      hints = get_mcp_client().get_clinical_question_hints(patient_case, question_count)
+      if hints:
+        question = hints[0]
     return {
       "pending_question": question,
       "session_status": "awaiting_patient_answer",

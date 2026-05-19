@@ -19,11 +19,18 @@ class ConsultationResumeRequest(BaseModel):
   physician_treatment: str | None = None
 
 
+class PatientAnswerItem(BaseModel):
+  question: str
+  answer: str
+
+
 class ConsultationStatusResponse(BaseModel):
   thread_id: str
   status: str
   question_count: int
   pending_question: str | None
+  patient_case: str | None = None
+  patient_answers: list[PatientAnswerItem] = []
   diagnostic_summary: str | None
   interim_care: str | None
   physician_treatment: str | None

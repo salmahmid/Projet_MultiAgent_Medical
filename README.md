@@ -1,92 +1,105 @@
-# Projet MultiAgent Medical
+# Projet Multi-Agent Médical (MediGraph AI)
 
-Repository: Projet_MultiAgent_Medical
+Système multi-agents **LangGraph** pour une orientation clinique préliminaire (TP académique — **ne remplace pas** une consultation médicale).
 
-Lien GitHub:
-https://github.com/salmahmid/Projet_MultiAgent_Medical.git
+Repository : [Projet_MultiAgent_Medical](https://github.com/salmahmid/Projet_MultiAgent_Medical.git)
 
-Description
------------
-Ce projet est un travail pratique (TP) simulant un processus d'orientation clinique préliminaire à l'aide d'un système multi-agents (LangGraph). Il s'agit d'un projet académique à but pédagogique — **ce n'est pas** un dispositif médical et ne doit pas être utilisé pour des diagnostics.
+---
 
-Prérequis
----------
-- Python 3.10+
-- Une virtualenv (recommandé)
-- `requirements.txt` contient les dépendances nécessaires
+## Prérequis
 
-Installation rapide
-------------------
-```bash
+- Python **3.10+**
+- Environnement virtuel `.venv`
+
+---
+
+## Installation (une seule fois)
+
+**PowerShell** (à la racine du projet) :
+
+```powershell
+cd "C:\Users\HP\Documents\4IADATA\IA Ditribuer\Projet_MultiAgents_Medical"
 python -m venv .venv
-# Windows
-.venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+copy .env.example .env
 ```
 
-Démarrage (local)
-------------------
-Le projet s'exécute en plusieurs processus : serveur MCP, backend (FastAPI) et frontend (Streamlit). Exemple (Windows) :
+---
 
-Terminal 1 — Serveur MCP
-```bash
-python -m mcp_server.server
-```
+## Exécution du projet (3 terminaux)
 
-Terminal 2 — Backend
-```bash
-.venv\Scripts\activate
-$env:PYTHONPATH=(Get-Location)
+### Terminal 1 — Backend FastAPI (obligatoire)
+
+```powershell
+cd "C:\Users\HP\Documents\4IADATA\IA Ditribuer\Projet_MultiAgents_Medical"
+.\.venv\Scripts\Activate.ps1
+$env:PYTHONPATH = (Get-Location).Path
+$env:MCP_SKIP = "true"
 python run_backend.py
 ```
 
-Terminal 3 — Frontend
-```bash
-.venv\Scripts\activate
-$env:API_URL="http://127.0.0.1:8000"
+→ API : http://127.0.0.1:8000  
+→ Docs : http://127.0.0.1:8000/docs
+
+### Terminal 2 — Interface Streamlit (obligatoire)
+
+```powershell
+cd "C:\Users\HP\Documents\4IADATA\IA Ditribuer\Projet_MultiAgents_Medical"
+.\.venv\Scripts\Activate.ps1
+$env:API_URL = "http://127.0.0.1:8000"
 streamlit run frontend/streamlit_app.py
 ```
 
-Structure du projet
--------------------
-Arborescence principale :
+→ UI : http://localhost:8501
+
+### Terminal 3 — Serveur MCP (optionnel)
+
+Uniquement si vous voulez des questions enrichies via MCP (sinon templates locaux = **plus rapide**) :
+
+```powershell
+cd "C:\Users\HP\Documents\4IADATA\IA Ditribuer\Projet_MultiAgents_Medical"
+.\.venv\Scripts\Activate.ps1
+python -m mcp_server.server
+```
+
+Puis dans `.env` : `MCP_ENABLED=true` et `MCP_SKIP=false`, et **redémarrer le backend**.
+
+---
+
+## Commandes utiles
+
+| Action | Commande |
+|--------|----------|
+| Tests | `$env:PYTHONPATH=(Get-Location).Path; pytest tests/ -v` |
+| Santé API | `curl http://127.0.0.1:8000/health` |
+| Docker | `docker-compose up --build` |
+
+---
+
+## Performances
+
+Pour éviter les lenteurs sur « Analyse en cours » :
+
+1. Garder **`MCP_SKIP=true`** (défaut) si le serveur MCP n'est pas lancé.
+2. Ne pas activer **`UVICORN_RELOAD`** en démonstration (ralentit chaque requête).
+3. Redémarrer le backend après modification du code.
+
+---
+
+## Structure
 
 ```
 Projet_MultiAgents_Medical/
-├── backend/
-│   ├── app/
-│   │   ├── api.py
-│   │   ├── graph.py
-   ...
-├── mcp_server/
-├── frontend/
+├── backend/app/       # FastAPI, LangGraph, agents
+├── frontend/          # Streamlit
+├── mcp_server/        # Serveur MCP optionnel
 ├── tests/
-└── requirements.txt
+└── run_backend.py
 ```
 
-Tests
------
-```bash
-set PYTHONPATH=%CD%
-pytest tests/ -v
-```
+---
 
-Docker
-------
-```bash
-docker-compose up --build
-```
+## Licence
 
-Contribuer
----------
-1. Forker le dépôt
-2. Créer une branche feature
-3. Ouvrir une pull request
-
-Licence
--------
-Usage pédagogique uniquement. Ne pas utiliser comme dispositif médical.
-
-Contact
--------
-Pour toute question : ouvrir une issue ou contacter les auteurs du TP.
+Usage pédagogique uniquement.

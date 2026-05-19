@@ -11,18 +11,8 @@ SAFE_RECOMMENDATIONS = [
 ]
 
 
-@tool
-def recommend_interim_care(symptoms_summary: str, red_flags: list[str] | None = None) -> str:
-  """
-  Génère des recommandations intermédiaires sûres (orientation clinique préliminaire).
-
-  Args:
-    symptoms_summary: Synthèse des symptômes collectés.
-    red_flags: Signaux d'alerte éventuels détectés.
-
-  Returns:
-    Recommandations intermédiaires structurées.
-  """
+def build_interim_care(symptoms_summary: str, red_flags: list[str] | None = None) -> str:
+  """Génère les recommandations intermédiaires (sans overhead LangChain)."""
   flags = red_flags or []
   lines = ["## Recommandation intermédiaire (orientation clinique préliminaire)", ""]
   for rec in SAFE_RECOMMENDATIONS:
@@ -49,3 +39,11 @@ def recommend_interim_care(symptoms_summary: str, red_flags: list[str] | None = 
 
   lines.append(f"\n_Contexte analysé : {symptoms_summary[:500]}_")
   return "\n".join(lines)
+
+
+@tool
+def recommend_interim_care(symptoms_summary: str, red_flags: list[str] | None = None) -> str:
+  """
+  Génère des recommandations intermédiaires sûres (orientation clinique préliminaire).
+  """
+  return build_interim_care(symptoms_summary, red_flags)

@@ -47,6 +47,7 @@ def build_graph(checkpointer=None):
   )
 
   # Retour systématique au supervisor après chaque agent
+  # DiagnosticAgent → Supervisor : après 5 réponses, le supervisor route vers physician_review
   workflow.add_edge(DIAGNOSTIC_AGENT, SUPERVISOR)
   workflow.add_edge(PHYSICIAN_REVIEW, SUPERVISOR)
   workflow.add_edge(REPORT_AGENT, SUPERVISOR)
